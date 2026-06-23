@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>exemplo do site </title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap');
+        
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: #0a0a0a;
+        }
+        .logo-font { font-family: 'Playfair Display', serif; }
+        
+        .hero-bg {
+            background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), 
+                        url('https://i.ibb.co/YBNkz2Zh/black-white-icon-hooded-man-260nw-2631452863.webp') center/cover no-repeat;
+        }
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-12px) scale(1.04);
+            box-shadow: 0 25px 50px -12px rgb(229, 209, 219);
+        }
+
+        .dark-input {
+            background-color: #1f1f1f;
+            border-color: #4b4b4b;
+            color: #f1f1f1;
+        }
+        .dark-input:focus {
+            border-color: #ffffff;
+            outline: none;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-gray-200">
+
+    <!-- HEADER -->
+    <header class="bg-zinc-900 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-14 h-14 bg-gradient-to-br from-black-120 to-purple-600 rounded-2xl flex items-center justify-center text-white text-3xl shadow-xl">🌿</div>
+                <div>
+                    <h1 class="logo-font text-4xl font-bold tracking-tight -black-120">exemplo</h1>
+                    <p class="text-xs text-black-300 -mt-1">tipo</p>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-8 text-lg">
+                <a href="#home" class="hover:text-black-120 transition">Início</a>
+                <a href="#produtos" class="hover:text-black-120 transition">Produtos</a>
+                <a href="#pedidos" class="hover:text-black-120 transition">Fazer Pedido</a>
+            </nav>
+
+            <button onclick="toggleCart()" class="relative p-3 hover:bg-zinc-800 rounded-2xl transition">
+                <i class="fa-solid fa-shopping-cart text-2xl text-black-300"></i>
+                <span id="cart-count" class="absolute -top-1 -right-1 bg-black-300 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section id="home" class="hero-bg h-screen flex items-center text-white">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="max-w-2xl mx-auto">
+                <h2 class="text-6xl md:text-7xl font-bold mb-6 leading-tight">
+                    texto pra chamar atenção<br>
+                    <span class="text-yellow-300">só pedir e aprovaitar</span>
+                </h2>
+                <p class="text-xl mb-10">qualquer tipo de droga</p>
+                <a href="#produtos" class="bg-white text-pink-600 px-10 py-5 rounded-3xl text-xl font-semibold hover:scale-105 transition inline-block">
+                    Ver Nossos Produtos
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section id="produtos" class="py-20 bg-zinc-900">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-5xl font-bold text-black-120 mb-4">Nossos Encantos</h2>
+                <p class="text-zinc-400">Apenas os mais especiais</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-3xl font-semibold mb-8 flex items-center gap-3"><span class="text-4xl">🌿</span> exemplo</h3>
+                    <div class="grid grid-cols-1 gap-8" id="flores-list"></div>
+                </div>
+
+                <div>
+                    <h3 class="text-3xl font-semibold mb-8 flex items-center gap-3"><span class="text-4xl">?</span> exemplo</h3>
+                    <div class="grid grid-cols-1 gap-8" id="pudins-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FORMULÁRIO -->
+    <section id="pedidos" class="py-20 bg-zinc-950">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="bg-zinc-900 rounded-3xl shadow-2xl p-10 border border-zinc-800">
+                <h2 class="text-4xl font-bold text-center mb-10 text-black-120">Faça seu Pedido</h2>
+                
+                <form id="order-form" onsubmit="enviarPedido(event)">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-300">Nome Completo</label>
+                            <input type="text" id="nome" required class="dark-input w-full px-5 py-4 rounded-2xl border focus:border-black-100">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-300">WhatsApp</label>
+                            <input type="tel" id="whatsapp" required placeholder="(11) 98765-4321" class="dark-input w-full px-5 py-4 rounded-2xl border focus:border-black-100">
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium mb-2 text-gray-300">Endereço de Entrega</label>
+                        <input type="text" id="endereco" required class="dark-input w-full px-5 py-4 rounded-2xl border focus:border-black-100">
+                    </div>
+
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium mb-2 text-gray-300">Personalização do seu jeito </label>
+                        <textarea id="personalizacao" rows="4" placeholder="Ex: Quero o lírio amarelo com laço rosa..." 
+                                  class="dark-input w-full px-5 py-4 rounded-2xl border focus:border-black-100 resize-y"></textarea>
+                    </div>
+
+                    <div class="mt-8">
+                        <label class="block text-sm font-medium mb-4 text-gray-300">Itens do Pedido</label>
+                        <div id="cart-items" class="min-h-[120px] border border-dashed border-zinc-700 rounded-2xl p-6 mb-6"></div>
+                    </div>
+
+                    <div class="flex justify-between items-center text-2xl font-semibold mb-8">
+                        <span>Total:</span>
+                        <span id="total-price" class="text-black-100">R$ 0,00</span>
+                    </div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-black-100 to-purple-600 text-white py-6 rounded-3xl text-2xl font-bold hover:brightness-110 transition">
+                        Confirmar Pedido 
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-black text-white py-16">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-2xl font-medium">exemplo do site </p>
+        </div>
+    </footer>
+
+    <!-- CARRINHO MODAL -->
+    <div id="cart-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100]">
+        <div class="bg-zinc-900 rounded-3xl max-w-lg w-full mx-4 max-h-[90vh] overflow-auto border border-zinc-700">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="text-3xl font-bold text-white">Seu Carrinho</h3>
+                    <button onclick="toggleCart()" class="text-4xl text-black-120 hover:text-black-100">×</button>
+                </div>
+                <div id="modal-cart-items" class="space-y-6"></div>
+                
+                <div class="mt-10 flex justify-between text-2xl font-bold text-white">
+                    <span>Total</span>
+                    <span id="modal-total">R$ 0,00</span>
+                </div>
+            </div>
+            <div class="p-8 border-t border-zinc-700">
+                <button onclick="irParaPedido()" class="w-full bg-black-120 text-white py-5 rounded-2xl text-xl font-semibold">
+                    Finalizar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURAÇÃO FIREBASE ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCY3zfZKvzEF1NQn8qgctC-pnzk2o-n4aY",
+            authDomain: "flores-e-pudim.firebaseapp.com",
+            projectId: "flores-e-pudim",
+            storageBucket: "flores-e-pudim.firebasestorage.app",
+            messagingSenderId: "2257186779",
+            appId: "1:2257186779:web:e08930d33d23acd9db81fe"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let products = [
+            { 
+                id: 1, 
+                name: "goma de thc", 
+                category: "flor", 
+                price: 20.00, 
+                img: "https://i.ibb.co/rRBrP80w/pngtree-square-gum-or-candy-background-sweet-yellow-sugar-photo-image-9056022.jpg" 
+            },
+            { 
+                id: 8, 
+                name: "qualquer outro produto ", 
+                category: "pudim", 
+                price: 8.00, 
+                img: "https://i.ibb.co/Xkrvrq1V/a6aee56d93ce0b9ea9edea8140563adb.jpg" 
+            }
+        ];
+
+        let cart = [];
+
+        function renderProducts() {
+            const floresList = document.getElementById('flores-list');
+            const pudinsList = document.getElementById('pudins-list');
+            floresList.innerHTML = '';
+            pudinsList.innerHTML = '';
+
+            products.forEach(product => {
+                const div = document.createElement('div');
+                div.className = `bg-zinc-800 rounded-3xl p-6 shadow-xl card-hover border border-zinc-700`;
+                div.innerHTML = `
+                    <img src="${product.img}" class="w-full h-52 object-contain mx-auto mb-4 rounded-2xl bg-zinc-900" alt="${product.name}">
+                    <h4 class="font-semibold text-xl mb-2 text-center text-white">${product.name}</h4>
+                    <p class="text-black-120 text-2xl font-bold text-center mb-5">R$ ${product.price.toFixed(2)}</p>
+                    <button onclick="addToCart(${product.id})" class="w-full bg-black-120 hover:bg-black-120 text-white py-4 rounded-2xl font-medium transition">
+                        Adicionar ao Carrinho
+                    </button>
+                `;
+                if (product.category === 'flor') {
+                    floresList.appendChild(div);
+                } else {
+                    pudinsList.appendChild(div);
+                }
+            });
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+            cart.push({...product});
+            updateCartCount();
+            renderFormCart();
+            
+            const notif = document.createElement('div');
+            notif.className = "fixed bottom-8 right-8 bg-green-600 text-white px-8 py-4 rounded-2xl shadow-2xl z-[300]";
+            notif.innerHTML = `✅ ${product.name} adicionado!`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 2200);
+        }
+
+        function updateCartCount() {
+            document.getElementById('cart-count').textContent = cart.length;
+        }
+
+        function renderFormCart() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('total-price');
+            container.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-zinc-500 text-center py-8">Nenhum item no carrinho ainda.<br>Adicione produtos acima!</p>`;
+                totalEl.textContent = 'R$ 0,00';
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between bg-zinc-800 p-4 rounded-2xl mb-3";
+                div.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <img src="${item.img}" class="w-12 h-12 object-contain rounded-xl bg-zinc-900">
+                        <div>
+                            <p class="font-medium text-sm text-white">${item.name}</p>
+                            <p class="text-black-120 font-semibold">R$ ${item.price.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <button onclick="removeFromFormCart(${index})" class="text-red-500 hover:text-red-600 p-2">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            totalEl.textContent = `R$ ${total.toFixed(2)}`;
+        }
+
+        function removeFromFormCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            renderFormCart();
+            renderCartModal();
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) renderCartModal();
+        }
+
+        function renderCartModal() {
+            const container = document.getElementById('modal-cart-items');
+            container.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach((item, index) => {
+                total += item.price;
+                const div = document.createElement('div');
+                div.className = "flex justify-between items-center border-b border-zinc-700 pb-6";
+                div.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <img src="${item.img}" class="w-16 h-16 object-contain bg-zinc-800 rounded-xl">
+                        <div>
+                            <p class="font-medium text-white">${item.name}</p>
+                            <p class="text-pink-500">R$ ${item.price.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-600">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            document.getElementById('modal-total').textContent = `R$ ${total.toFixed(2)}`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            renderCartModal();
+            renderFormCart();
+        }
+
+        function irParaPedido() {
+            toggleCart();
+            document.getElementById('pedidos').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(renderFormCart, 600);
+        }
+
+        // ==================== FUNÇÃO COM FIREBASE ====================
+        async function enviarPedido(e) {
+            e.preventDefault();
+            
+            const nome = document.getElementById('nome').value.trim();
+            const whatsapp = document.getElementById('whatsapp').value.trim();
+            const endereco = document.getElementById('endereco').value.trim();
+            const personalizacao = document.getElementById('personalizacao').value.trim() || "Sem personalização";
+
+            if (cart.length === 0) {
+                alert("Seu carrinho está vazio!");
+                return;
+            }
+            if (!nome || !whatsapp || !endereco) {
+                alert("Por favor, preencha nome, WhatsApp e endereço!");
+                return;
+            }
+
+            const novoPedido = {
+                data: new Date().toLocaleString('pt-BR'),
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                nome: nome,
+                whatsapp: whatsapp,
+                endereco: endereco,
+                personalizacao: personalizacao,
+                itens: cart,
+                total: cart.reduce((acc, item) => acc + item.price, 0),
+                status: "Pendente"
+            };
+
+            try {
+                await db.collection("pedidos").add(novoPedido);
+                alert(` Pedido enviado com sucesso!\n\nEntraremos em contato pelo WhatsApp em breve.`);
+                
+                document.getElementById('order-form').reset();
+                cart = [];
+                updateCartCount();
+                renderFormCart();
+            } catch (error) {
+                console.error(error);
+                alert("Erro ao enviar o pedido. Tente novamente.");
+            }
+        }
+
+        // Inicialização
+        window.onload = function() {
+            renderProducts();
+            updateCartCount();
+            renderFormCart();
+        };
+    </script>
+</body>
+</html>
